@@ -4,6 +4,7 @@
 #include "ElaColorAnimation.h"
 #include "ElaControlStyle.h"
 #include "ElaTheme.h"
+#include "ElaWidgetToolsDef.h"
 #include "private/ElaPushButtonPrivate.h"
 
 #include <QPainter>
@@ -113,7 +114,7 @@ ElaPushButton::ElaPushButton(QWidget* parent) : QPushButton(parent), d_ptr(new E
     d->_pBorderRadius = 3;
     d->_themeMode = eTheme->getThemeMode();
     setMouseTracking(true);
-    setFixedHeight(30);
+    setFixedHeight(ElaWidgetToolsSize::DefaultControlHeight);
     QFont font = this->font();
     font.setPixelSize(eApp->getFontPixelSize() + 2);
     setFont(font);

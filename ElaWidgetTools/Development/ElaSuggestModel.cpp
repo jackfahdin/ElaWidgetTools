@@ -1,5 +1,7 @@
 #include "ElaSuggestModel.h"
 
+#include <algorithm>
+
 ElaSuggestModel::ElaSuggestModel(QObject* parent) : QAbstractListModel{parent}
 {
 }
@@ -30,14 +32,18 @@ QVariant ElaSuggestModel::data(const QModelIndex& index, int role) const
 
 void ElaSuggestModel::setSearchSuggestion(const QList<ElaSuggestBox::SuggestData>& suggestions)
 {
+    const auto equal = [](const ElaSuggestBox::SuggestData& left, const ElaSuggestBox::SuggestData& right) {
+        return left.getElaIcon() == right.getElaIcon() && left.getSuggestText() == right.getSuggestText() &&
+               left.getSuggestKey() == right.getSuggestKey() && left.getSuggestData() == right.getSuggestData();
+    };
+    if (_suggestions.size() == suggestions.size() &&
+        std::equal(_suggestions.cbegin(), _suggestions.cend(), suggestions.cbegin(), equal))
+    {
+        return;
+    }
     beginResetModel();
     _suggestions = suggestions;
     endResetModel();
-}
-
-void ElaSuggestModel::clearSearchNode()
-{
-    setSearchSuggestion({});
 }
 
 const ElaSuggestBox::SuggestData* ElaSuggestModel::getSearchSuggestion(int row) const

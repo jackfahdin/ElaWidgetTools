@@ -23,7 +23,7 @@ ElaToggleSwitch::ElaToggleSwitch(QWidget* parent) : QWidget{parent}, d_ptr(new E
     setObjectName("ElaToggleSwitch");
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
-    setFixedSize(44, 22);
+    setFixedSize(44, ElaWidgetToolsSize::DefaultControlHeight);
     d->_circleCenterX = -1;
     d->_isToggled = false;
     d->_themeMode = eTheme->getThemeMode();
@@ -49,13 +49,14 @@ void ElaToggleSwitch::setIsToggled(bool isToggled)
     {
         return;
     }
+    const int trackHeight = d->_getTrackHeight();
     if (d->_isToggled)
     {
-        d->_startPosAnimation(width() - height() / 2 - d->_margin * 2, height() / 2, isToggled);
+        d->_startPosAnimation(width() - trackHeight / 2 - d->_margin * 2, trackHeight / 2, isToggled);
     }
     else
     {
-        d->_startPosAnimation(height() / 2, width() - height() / 2 - d->_margin * 2, isToggled);
+        d->_startPosAnimation(trackHeight / 2, width() - trackHeight / 2 - d->_margin * 2, isToggled);
     }
 }
 
@@ -67,6 +68,7 @@ bool ElaToggleSwitch::getIsToggled() const
 bool ElaToggleSwitch::event(QEvent* event)
 {
     Q_D(ElaToggleSwitch);
+    const int trackHeight = d->_getTrackHeight();
     switch (event->type())
     {
     case QEvent::FocusIn: {
@@ -83,14 +85,14 @@ bool ElaToggleSwitch::event(QEvent* event)
     case QEvent::Enter: {
         if (isEnabled())
         {
-            d->_startRadiusAnimation(height() * 0.3, height() * 0.35);
+            d->_startRadiusAnimation(trackHeight * 0.3, trackHeight * 0.35);
         }
         break;
     }
     case QEvent::Leave: {
         if (isEnabled())
         {
-            d->_startRadiusAnimation(height() * 0.35, height() * 0.3);
+            d->_startRadiusAnimation(trackHeight * 0.35, trackHeight * 0.3);
         }
         break;
     }
@@ -124,7 +126,7 @@ void ElaToggleSwitch::mousePressEvent(QMouseEvent* event)
     d->_isDragging = false;
     d->_mousePressPos = event->position().toPoint();
     d->_lastMouseX = event->position().toPoint().x();
-    d->_startRadiusAnimation(d->_circleRadius, height() * 0.25);
+    d->_startRadiusAnimation(d->_circleRadius, d->_getTrackHeight() * 0.25);
     event->accept();
 }
 
@@ -144,10 +146,11 @@ void ElaToggleSwitch::mouseReleaseEvent(QMouseEvent* event)
         isToggled = d->_isDragging ? d->_circleCenterX > width() / 2 : !isToggled;
     }
     d->_isDragging = false;
-    d->_startRadiusAnimation(d->_circleRadius, height() * (releasedInside ? 0.35 : 0.3));
+    const int trackHeight = d->_getTrackHeight();
+    d->_startRadiusAnimation(d->_circleRadius, trackHeight * (releasedInside ? 0.35 : 0.3));
     event->accept();
     // 状态通知可能删除控件，所有按压清理必须先完成。
-    d->_startPosAnimation(d->_circleCenterX, isToggled ? width() - height() / 2 - d->_margin * 2 : height() / 2,
+    d->_startPosAnimation(d->_circleCenterX, isToggled ? width() - trackHeight / 2 - d->_margin * 2 : trackHeight / 2,
                           isToggled);
 }
 
@@ -212,9 +215,11 @@ void ElaToggleSwitch::keyReleaseEvent(QKeyEvent* event)
 void ElaToggleSwitch::paintEvent(QPaintEvent* event)
 {
     Q_D(ElaToggleSwitch);
+    const int trackHeight = d->_getTrackHeight();
     QPainter painter(this);
     painter.save();
     painter.setRenderHints(QPainter::Antialiasing | QPainter::TextAntialiasing);
+    painter.translate(0, (height() - trackHeight) / 2.0);
     // 背景绘制
     painter.setPen(d->_isToggled ? QPen(ElaThemeColor(d->_themeMode, BasicBorder), 1.5)
                                  : QPen(ElaThemeColor(d->_themeMode, BasicBorderDeep), 1.5));
@@ -224,14 +229,12 @@ void ElaToggleSwitch::paintEvent(QPaintEvent* event)
     painter.setBrush(ElaColorAnimation::getColor(
         this, ElaControlStyle::getIndicatorBackgroundColor(d->_themeMode, option.state, d->_isToggled)));
     QPainterPath path;
-    path.moveTo(width() - height() - d->_margin, height() - d->_margin);
-    path.arcTo(QRectF(QPointF(width() - height() - d->_margin, d->_margin),
-                      QSize(height() - d->_margin * 2, height() - d->_margin * 2)),
-               -90, 180);
-    path.lineTo(height() / 2 + d->_margin, d->_margin);
-    path.arcTo(QRectF(QPointF(d->_margin, d->_margin), QSize(height() - d->_margin * 2, height() - d->_margin * 2)), 90,
-               180);
-    path.lineTo(width() - height() - d->_margin, height() - d->_margin);
+    const int arcDiameter = trackHeight - d->_margin * 2;
+    path.moveTo(width() - trackHeight - d->_margin, trackHeight - d->_margin);
+    path.arcTo(QRectF(width() - trackHeight - d->_margin, d->_margin, arcDiameter, arcDiameter), -90, 180);
+    path.lineTo(trackHeight / 2 + d->_margin, d->_margin);
+    path.arcTo(QRectF(d->_margin, d->_margin, arcDiameter, arcDiameter), 90, 180);
+    path.lineTo(width() - trackHeight - d->_margin, trackHeight - d->_margin);
     path.closeSubpath();
     painter.drawPath(path);
 
@@ -245,25 +248,28 @@ void ElaToggleSwitch::paintEvent(QPaintEvent* event)
                                                  "Thumb"));
     if (d->_circleRadius == 0)
     {
-        d->_circleRadius = this->isEnabled() ? (underMouse() ? height() * 0.35 : height() * 0.3) : height() * 0.3;
+        d->_circleRadius = isEnabled() && underMouse() ? trackHeight * 0.35 : trackHeight * 0.3;
     }
     if (d->_isLeftButtonPress)
     {
-        painter.drawEllipse(QPointF(d->_circleCenterX, height() / 2), d->_circleRadius, d->_circleRadius);
+        painter.drawEllipse(QPointF(d->_circleCenterX, trackHeight / 2), d->_circleRadius, d->_circleRadius);
     }
     else
     {
         if (d->_circleCenterX == -1)
         {
-            d->_circleCenterX = d->_isToggled ? width() - height() / 2 - d->_margin * 2 : height() / 2;
+            d->_circleCenterX = d->_isToggled ? width() - trackHeight / 2 - d->_margin * 2 : trackHeight / 2;
         }
-        painter.drawEllipse(QPointF(d->_circleCenterX, height() / 2), d->_circleRadius, d->_circleRadius);
+        painter.drawEllipse(QPointF(d->_circleCenterX, trackHeight / 2), d->_circleRadius, d->_circleRadius);
     }
+    painter.restore();
     if (hasFocus() && isEnabled())
     {
+        painter.save();
+        painter.setRenderHint(QPainter::Antialiasing);
         painter.setBrush(Qt::NoBrush);
         painter.setPen(QPen(ElaThemeColor(d->_themeMode, BasicText), 1, Qt::DotLine));
         painter.drawRoundedRect(QRectF(rect()).adjusted(2, 2, -2, -2), height() / 2.0 - 2, height() / 2.0 - 2);
+        painter.restore();
     }
-    painter.restore();
 }

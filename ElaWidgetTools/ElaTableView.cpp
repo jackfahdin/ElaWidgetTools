@@ -3,6 +3,7 @@
 #include "ElaScrollBar.h"
 #include "ElaTableViewPrivate.h"
 #include "ElaTableViewStyle.h"
+#include "ElaWidgetToolsDef.h"
 
 #include <QHeaderView>
 #include <QMouseEvent>
@@ -25,6 +26,7 @@ ElaTableView::ElaTableView(QWidget* parent) : QTableView(parent), d_ptr(new ElaT
     d->_tableViewStyle = new ElaTableViewStyle(style());
     d->_tableViewStyle->setParent(this);
     setStyle(d->_tableViewStyle);
+    verticalHeader()->setDefaultSectionSize(ElaWidgetToolsSize::DefaultListItemHeight);
 }
 
 ElaTableView::~ElaTableView() = default;

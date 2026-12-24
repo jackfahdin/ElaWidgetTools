@@ -44,6 +44,25 @@ private Q_SLOTS:
         QCOMPARE(bar.getAppBarHeight(), 45);
     }
 
+    void buttonHeightsFollowAppBarHeight()
+    {
+        QWidget window;
+        ElaAppBar bar(&window);
+        const auto toolButtons = bar.findChildren<ElaToolButton*>();
+        const auto iconButtons = bar.findChildren<ElaIconButton*>();
+        QVERIFY(!toolButtons.isEmpty());
+        QVERIFY(!iconButtons.isEmpty());
+        for (int height : {0, 30, 45, 60})
+        {
+            bar.setAppBarHeight(height);
+            const int expected = qBound(0, height, 32);
+            for (auto* button : toolButtons)
+                QCOMPARE(button->height(), expected);
+            for (auto* button : iconButtons)
+                QCOMPARE(button->height(), expected);
+        }
+    }
+
     void ribbonHeightEmitsRibbonSignal()
     {
         QWidget window;

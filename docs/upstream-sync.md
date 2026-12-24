@@ -2,6 +2,21 @@
 
 [返回首页](../README.md) · [维护与路线图](roadmap.md) · [组件目录](components.md)
 
+## 2026-11-19：控件尺寸归一化
+
+本次从 [`18a9bdad86af2c2538dac7d76b0f185e610cd991`](https://github.com/Liniyous/ElaWidgetTools/commit/18a9bdad86af2c2538dac7d76b0f185e610cd991) 同步至 [`d4893194681999b76f03769ff5e49ffd8d17469c`](https://github.com/Liniyous/ElaWidgetTools/commit/d4893194681999b76f03769ff5e49ffd8d17469c)，包含上游提交 `d489319` 的 63 个文件变更。后续同步以该完整提交为比较起点。
+
+- 新增 `ElaWidgetToolsSize::DefaultControlHeight = 32` 和 `DefaultListItemHeight = 35`，统一按钮、输入、选择、菜单、列表、导航和表格尺寸。
+- 日历、颜色对话框、快捷键绑定、消息条、内容对话框、教学提示、滚动选择器和 PopularCard 改用内容尺寸与实际布局范围计算。
+- 标题栏按钮随 `setAppBarHeight()` 调整高度，最大为 32；独立标题栏仍保留本仓库的 45 像素默认值，Ribbon 示例继续使用 30 像素标题栏。
+- 菜单能够识别无父窗口的关联工具按钮；建议框弹层支持自动翻转、揭示动画、可用空间约束和宿主窗口跟随。
+- 建议框保留本仓库的异步搜索、防抖、取消、乱序结果丢弃、键盘导航、值类型结果副本和销毁安全，没有采用上游的同步搜索接口覆盖这些能力。
+- 切换控件保留键盘、焦点、中断取消和无障碍实现；开关外框高 32，内部轨道仍为 22 并垂直居中。
+
+新增回归覆盖默认尺寸、开关轨道、动态布局、标题栏按钮联动、无父窗口菜单，以及建议框上下弹出、隐藏清理和宿主窗口迁移。
+
+本次验证结果：Linux Debug、Release、静态库各 10 组 QtTest 全部通过；动态库与静态库安装消费通过；两种安装包的示例均通过 `--smoke-test` 启动退出检查；固定版本 C++ 和 CMake 格式检查通过。Windows/macOS 原生构建与测试交由对应 CI 验证。
+
 ## 2026-11-18：同步 V3.0 重构与下拉框优化
 
 来源为 [Liniyous/ElaWidgetTools](https://github.com/Liniyous/ElaWidgetTools)，本次从 `aae58f5` 同步至 [`18a9bdad86af2c2538dac7d76b0f185e610cd991`](https://github.com/Liniyous/ElaWidgetTools/commit/18a9bdad86af2c2538dac7d76b0f185e610cd991)，包含：

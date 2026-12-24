@@ -1,14 +1,25 @@
 #include "ElaApplication.h"
+#include "ElaAppBar.h"
 #include "ElaComboBox.h"
+#include "ElaColorDialog.h"
+#include "../ElaWidgetTools/Development/ElaKeyBinderContainer.h"
+#include "ElaLineEdit.h"
+#include "ElaMenu.h"
 #include "ElaMultiSelectComboBox.h"
+#include "ElaPushButton.h"
 #include "ElaSplitter.h"
 #include "ElaTabBar.h"
+#include "ElaTableView.h"
 #include "ElaTabWidget.h"
 #include "ElaTeachingTip.h"
+#include "ElaTheme.h"
 
+#include <QHeaderView>
+#include <QLayout>
 #include <QLabel>
 #include <QPointer>
 #include <QSignalSpy>
+#include <QToolButton>
 #include <QtTest>
 
 // 覆盖同步上游后新增组件与重构容器的外部行为。
@@ -155,6 +166,54 @@ private Q_SLOTS:
                 if (reparent)
                     delete page;
             }
+    }
+
+    void parentlessToolButtonMenuUsesTriggerGeometry()
+    {
+        QToolButton button;
+        button.setFixedSize(100, 32);
+        ElaMenu menu;
+        menu.addAction("动作");
+        button.setMenu(&menu);
+        button.setDown(true);
+        button.show();
+        button.move(500, 500);
+        QCursor::setPos(0, 0);
+        const QPoint buttonTopLeft = button.mapToGlobal(QPoint());
+        const QPoint popupPos(buttonTopLeft.x(), buttonTopLeft.y() - menu.sizeHint().height());
+        menu.popup(popupPos);
+        QTRY_VERIFY(menu.isVisible());
+        QCOMPARE(menu.y(), popupPos.y() + eTheme->getShadowMargins().bottom());
+        menu.close();
+    }
+
+    void keyBinderAndDialogLayoutsUseContentHints()
+    {
+        ElaKeyBinderContainer binder;
+        QVERIFY(binder.sizeHint().width() > 0);
+        QVERIFY(binder.sizeHint().height() > 0);
+        QVERIFY(binder.maximumHeight() > 140);
+        ElaColorDialog dialog;
+        auto* appBar = dialog.findChild<ElaAppBar*>();
+        QVERIFY(appBar);
+        QCOMPARE(appBar->getAppBarHeight(), 32);
+        QVERIFY(dialog.width() >= 600);
+        QVERIFY(dialog.layout());
+        QVERIFY(dialog.layout()->totalSizeHint().isValid());
+    }
+
+    void defaultControlAndListSizes()
+    {
+        ElaLineEdit lineEdit;
+        ElaPushButton pushButton;
+        ElaComboBox comboBox;
+        QCOMPARE(lineEdit.height(), 32);
+        QCOMPARE(pushButton.height(), 32);
+        QCOMPARE(comboBox.height(), 32);
+        ElaMenu menu;
+        QCOMPARE(menu.getMenuItemHeight(), 35);
+        ElaTableView table;
+        QCOMPARE(table.verticalHeader()->defaultSectionSize(), 35);
     }
 
     void comboSelectionTracksModelChanges()

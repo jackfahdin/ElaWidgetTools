@@ -4,14 +4,13 @@
 #include "ElaPropertyMacro.h"
 #include <QAction>
 #include <QObject>
-#include <QSize>
 #include <QVariantMap>
 #include <QVector>
 
 #include "ElaWidgetToolsDef.h"
 #include "ElaSuggestBox.h"
 #include <QPointer>
-class QVBoxLayout;
+class QVariantAnimation;
 class ElaLineEdit;
 class ElaNavigationNode;
 class ElaSuggestModel;
@@ -20,7 +19,6 @@ class ElaSuggestDelegate;
 class ElaSuggestBox;
 class ElaSuggestBoxSearchViewContainer;
 class QTimer;
-class QPropertyAnimation;
 class ElaSuggestBoxPrivate : public QObject
 {
     Q_OBJECT
@@ -48,17 +46,18 @@ private:
     bool _requestDispatched{false};
     bool _pendingNotified{false};
     void _publishPending();
-    QPointer<QPropertyAnimation> _sizeAnimation;
+    QVariantAnimation* _popupAnimation{nullptr};
+    qreal _popupProgress{0.0};
+    bool _isPopupAbove{false};
     bool _cancelRequest();
     void _showSuggestions(const QList<ElaSuggestBox::SuggestData>& suggestions);
+    void _animatePopupTo(qreal progress);
+    void _applyPopupReveal(qreal progress);
     QPointer<ElaSuggestBoxSearchViewContainer> _searchViewBaseWidget;
     ElaLineEdit* _searchEdit{nullptr};
     ElaSuggestModel* _searchModel{nullptr};
     ElaBaseListView* _searchView{nullptr};
     ElaSuggestDelegate* _searchDelegate{nullptr};
-    QVBoxLayout* _shadowLayout{nullptr};
-    void _startSizeAnimation(QSize oldSize, QSize newSize);
-    void _startCloseAnimation();
 };
 
 #endif // ELAWORKSPACE_ELAWIDGETTOOLS_PRIVATE_ELASUGGESTBOXPRIVATE_H_

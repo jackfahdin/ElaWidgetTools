@@ -1,6 +1,7 @@
 #include "ElaApplication.h"
 #include "ElaSuggestBox.h"
 #include "ElaLineEdit.h"
+#include "ElaTheme.h"
 #include <QListView>
 #include <QVBoxLayout>
 #include <QSignalSpy>
@@ -15,6 +16,53 @@ private Q_SLOTS:
     {
         eApp->init();
     }
+    void popupRepositionsAboveAndClearsOnHide()
+    {
+        QWidget window;
+        window.setFixedSize(320, 140);
+        auto* layout = new QVBoxLayout(&window);
+        layout->addStretch();
+        auto* box = new ElaSuggestBox(&window);
+        layout->addWidget(box);
+        for (const auto& text : {QString("alpha"), QString("alpine"), QString("alps"), QString("alias")})
+            box->addSuggestion(text);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        box->setSearchText("a");
+        auto* popup = window.findChild<QWidget*>("ElaSuggestBoxSearchViewBaseWidget");
+        QVERIFY(popup);
+        QTRY_VERIFY(popup->isVisible());
+        auto* view = popup->findChild<QListView*>();
+        QVERIFY(view);
+        auto* edit = box->findChild<ElaLineEdit*>();
+        QVERIFY(edit);
+        QCOMPARE(view->sizeHintForRow(0), 35);
+        const QRect body = popup->geometry().marginsRemoved(eTheme->getShadowMargins());
+        QVERIFY(body.bottom() < edit->mapTo(&window, QPoint()).y());
+        window.hide();
+        QTRY_COMPARE(view->model()->rowCount(), 0);
+    }
+
+    void popupTracksHostWindow()
+    {
+        QWidget firstWindow;
+        QWidget secondWindow;
+        auto* box = new ElaSuggestBox(&firstWindow);
+        box->addSuggestion("alpha");
+        box->setParent(&secondWindow);
+        secondWindow.setFixedSize(360, 240);
+        box->move(20, 20);
+        secondWindow.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&secondWindow));
+        box->setSearchText("a");
+        auto* popup = secondWindow.findChild<QWidget*>("ElaSuggestBoxSearchViewBaseWidget");
+        QVERIFY(popup);
+        QTRY_VERIFY(popup->isVisible());
+        QCOMPARE(popup->parentWidget(), &secondWindow);
+        const QRect body = popup->geometry().marginsRemoved(eTheme->getShadowMargins());
+        QVERIFY(secondWindow.rect().contains(body));
+    }
+
     void newestAsyncRequestWins()
     {
         ElaSuggestBox box;

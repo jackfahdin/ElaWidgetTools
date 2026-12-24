@@ -310,22 +310,34 @@ private Q_SLOTS:
         QCOMPARE(changed.count(), 0);
     }
 
+    void switchUsesCenteredTrackInsideControlHeight()
+    {
+        ElaToggleSwitch toggle;
+        QCOMPARE(toggle.height(), 32);
+        toggle.show();
+        toggle.setIsToggled(true);
+        QTRY_VERIFY(qAbs(toggle.property("circleCenterX").toReal() - 31.0) < 0.01);
+        toggle.setIsToggled(false);
+        QTRY_VERIFY(qAbs(toggle.property("circleCenterX").toReal() - 11.0) < 0.01);
+    }
+
     void switchCancelledMousePressRestoresRadius()
     {
         ElaToggleSwitch toggle;
         toggle.show();
         QVERIFY(QTest::qWaitForWindowExposed(&toggle));
         QSignalSpy changed(&toggle, &ElaToggleSwitch::toggled);
+        const int trackHeight = qMin(22, toggle.height());
         for (bool escape : {true, false})
         {
             QTest::mousePress(&toggle, Qt::LeftButton);
-            QTRY_VERIFY(qAbs(toggle.property("circleRadius").toReal() - toggle.height() * 0.25) < 0.01);
+            QTRY_VERIFY(qAbs(toggle.property("circleRadius").toReal() - trackHeight * 0.25) < 0.01);
             if (escape)
                 QTest::keyClick(&toggle, Qt::Key_Escape);
             else
                 toggle.setEnabled(false);
             QTest::mouseRelease(&toggle, Qt::LeftButton);
-            const qreal radius = toggle.height() * (toggle.isEnabled() && toggle.underMouse() ? 0.35 : 0.3);
+            const qreal radius = trackHeight * (toggle.isEnabled() && toggle.underMouse() ? 0.35 : 0.3);
             QTRY_VERIFY(qAbs(toggle.property("circleRadius").toReal() - radius) < 0.01);
             QCOMPARE(changed.count(), 0);
             toggle.setEnabled(true);

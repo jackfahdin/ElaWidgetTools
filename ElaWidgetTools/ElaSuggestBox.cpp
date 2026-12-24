@@ -45,12 +45,11 @@ ElaSuggestBox::SuggestData::~SuggestData()
 ElaSuggestBox::ElaSuggestBox(QWidget* parent) : QWidget{parent}, d_ptr(new ElaSuggestBoxPrivate())
 {
     Q_D(ElaSuggestBox);
-    QWidget::setFixedSize(280, 35);
+    QWidget::setFixedSize(280, ElaWidgetToolsSize::DefaultControlHeight);
     d->q_ptr = this;
     d->_pBorderRadius = 6;
     d->_pCaseSensitivity = Qt::CaseInsensitive;
     d->_searchEdit = new ElaLineEdit(this);
-    d->_searchEdit->setFixedHeight(35);
     d->_searchEdit->setPlaceholderText("查找功能");
     d->_searchEdit->setClearButtonEnabled(true);
     d->_lightSearchAction =
@@ -81,13 +80,9 @@ ElaSuggestBox::ElaSuggestBox(QWidget* parent) : QWidget{parent}, d_ptr(new ElaSu
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->addWidget(d->_searchEdit);
     d->_searchViewBaseWidget = new ElaSuggestBoxSearchViewContainer(window());
-    d->_shadowLayout = new QVBoxLayout(d->_searchViewBaseWidget);
-    d->_shadowLayout->setContentsMargins(0, 0, 0, 0);
     d->_searchView = new ElaBaseListView(d->_searchViewBaseWidget);
     ElaScrollBar* floatVScrollBar = new ElaScrollBar(d->_searchView->verticalScrollBar(), d->_searchView);
     floatVScrollBar->setIsAnimation(true);
-    d->_searchViewBaseWidget->resize(292, 300);
-    d->_shadowLayout->addWidget(d->_searchView);
     d->_searchModel = new ElaSuggestModel(this);
     d->_searchDelegate = new ElaSuggestDelegate(this);
     d->_searchView->setModel(d->_searchModel);
@@ -134,9 +129,9 @@ ElaSuggestBox::~ElaSuggestBox()
     disconnect(d->_searchEdit, nullptr, this, nullptr);
     disconnect(d->_searchEdit, nullptr, d, nullptr);
     disconnect(d->_searchView, nullptr, d, nullptr);
-    if (d->_sizeAnimation)
+    if (d->_popupAnimation)
     {
-        d->_sizeAnimation->stop();
+        d->_popupAnimation->stop();
     }
     // 弹出层挂在顶层窗口，不能依赖搜索框的子对象析构顺序。
     delete d->_searchViewBaseWidget.data();

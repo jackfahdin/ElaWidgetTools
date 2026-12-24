@@ -13,7 +13,6 @@ public:
     int rowCount(const QModelIndex& parent) const;
     QVariant data(const QModelIndex& index, int role) const;
     void setSearchSuggestion(const QList<ElaSuggestBox::SuggestData>& suggestions);
-    void clearSearchNode();
     const ElaSuggestBox::SuggestData* getSearchSuggestion(int row) const;
 
 private:

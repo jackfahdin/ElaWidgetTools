@@ -6,6 +6,12 @@
 #include "ElaWidgetToolsExport.h"
 #define ElaDefVersion "2.0.3"
 
+namespace ElaWidgetToolsSize
+{
+constexpr int DefaultControlHeight{32};
+constexpr int DefaultListItemHeight{35};
+} // namespace ElaWidgetToolsSize
+
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
 #define Q_BEGIN_ENUM_CREATE(CLASS)                                                                                     \
     namespace CLASS                                                                                                    \
