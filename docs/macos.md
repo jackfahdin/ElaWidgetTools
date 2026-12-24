@@ -16,7 +16,7 @@ ctest --preset macos-release
 cmake --install build/macos-release
 ```
 
-`QT_ROOT` 指向包含 `bin`、`lib` 的实际目录；不同安装器的目录名称可能不同。调试构建换用 `macos-debug`，Release 静态组件库换用 `macos-static`，相应安装目录也按预设名替换。现有 CI 使用 `macos-15` Apple Silicon runner，Intel 或 Universal 应用尚未验证。
+`QT_ROOT` 指向包含 `bin`、`lib` 的实际目录；不同安装器的目录名称可能不同。调试构建换用 `macos-debug`，Release 静态组件库换用 `macos-static`，相应安装目录也按预设名替换。CI 的 Debug 任务使用 `macos-15` Apple Silicon runner，Release 和静态库任务使用 `macos-15-intel` Intel runner，以覆盖两种 CPU 架构并避开 arm64 Runner 容量限制；Universal 应用尚未验证。正式发布工作流仍使用 Apple Silicon。
 
 ## 窗口与菜单
 

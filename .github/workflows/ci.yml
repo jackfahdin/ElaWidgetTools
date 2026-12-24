@@ -85,13 +85,13 @@ jobs:
             host: mac
             arch: clang_64
             archives: qtbase qttools
-          - os: macos-15
+          - os: macos-15-intel
             preset: macos-release
             build_type: Release
             host: mac
             arch: clang_64
             archives: qtbase qttools
-          - os: macos-15
+          - os: macos-15-intel
             preset: macos-static
             build_type: Release
             host: mac
