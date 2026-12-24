@@ -5,7 +5,7 @@
 #include "ElaWidgetToolsDef.h"
 #include <QWidget>
 class ElaKeyBinder;
-class ElaKeyBinderContainer : public QWidget
+class ELA_EXPORT ElaKeyBinderContainer : public QWidget
 {
     Q_OBJECT
     ELA_VARIABLE(QString, BinderKeyText)
